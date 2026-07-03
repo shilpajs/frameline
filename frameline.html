@@ -1,0 +1,651 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+* { box-sizing: border-box; }
+
+:root {
+  --paper: #EDEAE1;
+  --paper-dim: #E3DED0;
+  --card: #F7F5EF;
+  --ink: #1B1D1D;
+  --ink-soft: #5B584F;
+  --ink-faint: #8C887C;
+  --line: #C9C2B0;
+  --accent: #E4572E;
+  --accent-soft: #F4DACB;
+  --step-blue: #2C5F7C;
+  --step-blue-soft: #D9E4E8;
+  --success: #4F7942;
+  --radius: 3px;
+}
+
+#frameline-root {
+  font-family: 'Inter', sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100%;
+  padding: 0;
+  line-height: 1.5;
+}
+
+.fl-mono { font-family: 'IBM Plex Mono', monospace; }
+
+/* ---------- Header ---------- */
+.fl-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 32px 20px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.fl-brand { display: flex; align-items: baseline; gap: 10px; }
+.fl-brand-mark { font-family: 'Fraunces', serif; font-weight: 700; font-size: 26px; letter-spacing: -0.02em; }
+.fl-brand-mark span { color: var(--accent); }
+.fl-tagline { font-size: 12.5px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.02em; }
+.fl-title-input {
+  flex: 1 1 320px; min-width: 220px; max-width: 480px;
+  border: none; border-bottom: 1px solid var(--line); background: transparent;
+  font-family: 'Fraunces', serif; font-size: 18px; padding: 6px 2px; color: var(--ink);
+}
+.fl-title-input:focus { outline: none; border-bottom-color: var(--accent); }
+.fl-title-input::placeholder { color: var(--ink-faint); font-family: 'Inter', sans-serif; font-size: 15px; }
+
+.fl-note { padding: 10px 32px; font-size: 12.5px; color: var(--ink-soft); background: var(--step-blue-soft); border-bottom: 1px solid var(--line); }
+
+/* ---------- Video intake ---------- */
+.fl-intake { padding: 22px 32px; border-bottom: 1px solid var(--line); background: var(--card); }
+.fl-intake-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.fl-intake-status { font-size: 12.5px; color: var(--ink-soft); margin-top: 10px; }
+.fl-intake-status.fl-error { color: var(--accent); }
+.fl-settings { margin-top: 16px; display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; }
+.fl-field { display: flex; flex-direction: column; gap: 6px; }
+.fl-field-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+.fl-radio-group { display: flex; gap: 6px; }
+.fl-radio-opt {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; color: var(--ink-soft);
+  background: var(--paper);
+}
+.fl-radio-opt.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.fl-slider-row { display: flex; align-items: center; gap: 10px; }
+.fl-slider-row input[type=range] { width: 140px; }
+.fl-slider-val { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); width: 40px; }
+
+.fl-progress-wrap { margin-top: 14px; display: none; }
+.fl-progress-wrap.active { display: block; }
+.fl-progress-bar { height: 4px; background: var(--paper-dim); border-radius: 2px; overflow: hidden; }
+.fl-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width .15s; }
+.fl-progress-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--ink-faint); margin-top: 6px; }
+
+/* ---------- Layout ---------- */
+.fl-body { display: grid; grid-template-columns: 280px 1fr; min-height: 500px; }
+@media (max-width: 820px) { .fl-body { grid-template-columns: 1fr; } }
+
+/* ---------- Filmstrip rail ---------- */
+.fl-rail { border-right: 1px solid var(--line); padding: 20px 16px; background: var(--paper-dim); position: relative; }
+.fl-rail::before {
+  content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 8px;
+  background-image: radial-gradient(circle, var(--ink-faint) 1.6px, transparent 1.6px);
+  background-size: 8px 16px; opacity: 0.35;
+}
+.fl-rail-head { display: flex; align-items: center; justify-content: space-between; margin-left: 10px; margin-bottom: 12px; }
+.fl-rail-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); }
+.fl-add-frame-input { display: none; }
+.fl-frame-list { margin-left: 10px; display: flex; flex-direction: column; gap: 10px; }
+.fl-frame { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; cursor: pointer; position: relative; }
+.fl-frame.fl-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fl-frame-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 2px; display: block; background: var(--paper-dim); }
+.fl-frame-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.fl-frame-num { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--ink-faint); }
+.fl-frame-status { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); }
+.fl-frame-status.done { background: var(--success); }
+.fl-frame-status.busy { background: var(--accent); animation: fl-pulse 1s infinite; }
+@keyframes fl-pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+.fl-frame-actions { display: flex; gap: 4px; margin-top: 6px; }
+.fl-icon-btn { border: none; background: transparent; cursor: pointer; padding: 3px; color: var(--ink-faint); border-radius: 2px; display: inline-flex; }
+.fl-icon-btn:hover { color: var(--ink); background: var(--paper-dim); }
+
+.fl-generate-all { margin: 16px 0 0 10px; width: calc(100% - 10px); }
+
+/* ---------- Main panel ---------- */
+.fl-main { padding: 24px 32px 32px; }
+.fl-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.fl-tab {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 9px 14px; cursor: pointer; color: var(--ink-faint); border-bottom: 2px solid transparent;
+  background: none; border-left: none; border-right: none; border-top: none;
+}
+.fl-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+.fl-empty { text-align: center; padding: 70px 20px; color: var(--ink-faint); }
+.fl-empty-title { font-family: 'Fraunces', serif; font-size: 20px; color: var(--ink-soft); margin-bottom: 6px; }
+
+.fl-step-card { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.fl-step-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.fl-step-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.05em; margin-bottom: 6px; }
+.fl-step-textarea {
+  width: 100%; min-height: 88px; resize: vertical; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 10px; font-family: 'Inter', sans-serif; font-size: 13.5px; background: var(--card); color: var(--ink);
+}
+.fl-step-textarea:focus { outline: none; border-color: var(--step-blue); }
+.fl-step-row-actions { display: flex; gap: 8px; margin-top: 8px; }
+
+.fl-btn {
+  font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.fl-btn:hover { opacity: 0.85; }
+.fl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.fl-btn.fl-btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.fl-btn.fl-btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fl-btn-sm { padding: 5px 9px; font-size: 10.5px; }
+
+.fl-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.fl-preview-editor {
+  width: 100%; min-height: 420px; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; font-family: 'Inter', sans-serif; font-size: 14px; background: var(--card); color: var(--ink);
+  line-height: 1.65; white-space: pre-wrap;
+}
+.fl-preview-editor:focus { outline: none; border-color: var(--step-blue); }
+
+.fl-toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: var(--radius);
+  font-size: 12.5px; font-family: 'IBM Plex Mono', monospace; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 50;
+}
+.fl-toast.show { opacity: 1; }
+
+.fl-rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; margin-right: 6px; animation: fl-pulse 1s infinite; }
+</style>
+
+<div id="frameline-root">
+  <div class="fl-header">
+    <div>
+      <div class="fl-brand"><span class="fl-brand-mark">frame<span>line</span></span></div>
+      <div class="fl-tagline">screen recording in → step-by-step docs out</div>
+    </div>
+    <input id="fl-title" class="fl-title-input" placeholder="Name this walkthrough, e.g. &quot;Applying a custom Power BI theme&quot;" />
+  </div>
+  <div class="fl-note" id="fl-note">Record your screen here, or upload a recording (Xbox Game Bar / OBS / QuickTime / your OS recorder) — Frameline automatically pulls out the frames where something changed and turns each into a documented step.</div>
+
+  <div class="fl-intake">
+    <div class="fl-intake-row">
+      <button class="fl-btn" id="fl-record-btn">
+        <svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>
+        Record my screen
+      </button>
+      <button class="fl-btn fl-btn-ghost" id="fl-stop-btn" style="display:none;">
+        <span class="fl-rec-dot"></span> Stop recording
+      </button>
+      <button class="fl-btn fl-btn-ghost" id="fl-upload-btn">Upload a recording</button>
+      <input type="file" id="fl-video-input" class="fl-add-frame-input" accept="video/*" />
+      <span id="fl-video-name" class="fl-intake-status"></span>
+    </div>
+    <div id="fl-intake-status" class="fl-intake-status"></div>
+
+    <div class="fl-settings" id="fl-settings" style="display:none;">
+      <div class="fl-field">
+        <span class="fl-field-label">Extraction mode</span>
+        <div class="fl-radio-group" id="fl-mode-group">
+          <div class="fl-radio-opt active" data-mode="auto">Auto-detect steps</div>
+          <div class="fl-radio-opt" data-mode="interval">Fixed interval</div>
+        </div>
+      </div>
+      <div class="fl-field" id="fl-density-field">
+        <span class="fl-field-label">Step density</span>
+        <div class="fl-radio-group" id="fl-density-group">
+          <div class="fl-radio-opt" data-density="sparse">Sparse</div>
+          <div class="fl-radio-opt active" data-density="balanced">Balanced</div>
+          <div class="fl-radio-opt" data-density="detailed">Detailed</div>
+        </div>
+      </div>
+      <div class="fl-field" id="fl-interval-field" style="display:none;">
+        <span class="fl-field-label">Every N seconds</span>
+        <div class="fl-slider-row">
+          <input type="range" id="fl-interval-slider" min="2" max="15" value="5" />
+          <span class="fl-slider-val" id="fl-interval-val">5s</span>
+        </div>
+      </div>
+      <button class="fl-btn fl-btn-accent" id="fl-extract-btn">Extract steps</button>
+    </div>
+
+    <div class="fl-progress-wrap" id="fl-progress-wrap">
+      <div class="fl-progress-bar"><div class="fl-progress-fill" id="fl-progress-fill"></div></div>
+      <div class="fl-progress-label" id="fl-progress-label">Scanning…</div>
+    </div>
+  </div>
+
+  <div class="fl-body">
+    <div class="fl-rail">
+      <div class="fl-rail-head">
+        <span class="fl-rail-title">Steps (<span id="fl-step-count">0</span>)</span>
+        <button class="fl-icon-btn" id="fl-add-frame" title="Add a frame manually">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <input type="file" id="fl-frame-input" class="fl-add-frame-input" accept="image/*" multiple />
+      </div>
+      <div class="fl-frame-list" id="fl-frame-list"></div>
+      <button class="fl-btn fl-generate-all" id="fl-generate-all">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l1.9 5.8L20 10l-6.1 2.2L12 18l-1.9-5.8L4 10l6.1-2.2z"/></svg>
+        Generate all steps
+      </button>
+    </div>
+
+    <div class="fl-main">
+      <div class="fl-tabs">
+        <button class="fl-tab active" data-tab="steps">Steps</button>
+        <button class="fl-tab" data-tab="doc">Document</button>
+        <button class="fl-tab" data-tab="narration">Narration</button>
+      </div>
+      <div id="fl-panel"></div>
+    </div>
+  </div>
+</div>
+<div class="fl-toast" id="fl-toast"></div>
+
+<script>
+(function(){
+  const state = {
+    title: '',
+    steps: [],
+    docText: '',
+    narrationText: '',
+    activeTab: 'steps',
+    nextId: 1,
+    mode: 'auto',
+    density: 'balanced',
+    interval: 5
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const frameList = $('#fl-frame-list');
+  const panel = $('#fl-panel');
+  const titleInput = $('#fl-title');
+  const toast = $('#fl-toast');
+  const intakeStatus = $('#fl-intake-status');
+
+  function showToast(msg){ toast.textContent = msg; toast.classList.add('show'); setTimeout(()=> toast.classList.remove('show'), 2200); }
+  function setStatus(msg, isError){ intakeStatus.textContent = msg; intakeStatus.classList.toggle('fl-error', !!isError); }
+
+  titleInput.addEventListener('input', e => { state.title = e.target.value; });
+
+  // ---------- Recording ----------
+  let mediaRecorder, recordedChunks = [], mediaStream;
+  $('#fl-record-btn').addEventListener('click', async () => {
+    try {
+      mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 5 }, audio: false });
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm' });
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        loadVideoFile(new File([blob], 'recording.webm', { type: 'video/webm' }));
+        mediaStream.getTracks().forEach(t => t.stop());
+      };
+      mediaStream.getVideoTracks()[0].addEventListener('ended', () => { if (mediaRecorder.state !== 'inactive') mediaRecorder.stop(); });
+      mediaRecorder.start();
+      $('#fl-record-btn').style.display = 'none';
+      $('#fl-stop-btn').style.display = 'inline-flex';
+      setStatus('Recording… switch to the window you want to capture. Click "Stop recording" when done.');
+    } catch(err){
+      console.error(err);
+      setStatus('Live screen recording isn\\'t available in this environment (browser blocked the capture permission). Use "Upload a recording" instead — record with Xbox Game Bar (Win+G), OBS, QuickTime, or your OS screen recorder, then upload the file here.', true);
+    }
+  });
+  $('#fl-stop-btn').addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    $('#fl-stop-btn').style.display = 'none';
+    $('#fl-record-btn').style.display = 'inline-flex';
+  });
+
+  // ---------- Upload ----------
+  const videoInput = $('#fl-video-input');
+  $('#fl-upload-btn').addEventListener('click', () => videoInput.click());
+  videoInput.addEventListener('change', e => { if (e.target.files[0]) loadVideoFile(e.target.files[0]); });
+
+  let currentVideoFile = null;
+  function loadVideoFile(file){
+    currentVideoFile = file;
+    $('#fl-video-name').textContent = file.name;
+    $('#fl-settings').style.display = 'flex';
+    setStatus('Video ready. Choose an extraction mode below, then click "Extract steps".');
+  }
+
+  // ---------- Settings UI ----------
+  document.querySelectorAll('#fl-mode-group .fl-radio-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('#fl-mode-group .fl-radio-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      state.mode = opt.dataset.mode;
+      $('#fl-density-field').style.display = state.mode === 'auto' ? 'flex' : 'none';
+      $('#fl-interval-field').style.display = state.mode === 'interval' ? 'flex' : 'none';
+    });
+  });
+  document.querySelectorAll('#fl-density-group .fl-radio-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('#fl-density-group .fl-radio-opt').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+      state.density = opt.dataset.density;
+    });
+  });
+  const intervalSlider = $('#fl-interval-slider');
+  intervalSlider.addEventListener('input', e => { state.interval = Number(e.target.value); $('#fl-interval-val').textContent = state.interval + 's'; });
+
+  // ---------- Extraction ----------
+  $('#fl-extract-btn').addEventListener('click', () => {
+    if (!currentVideoFile) { showToast('Upload or record a video first'); return; }
+    extractSteps(currentVideoFile);
+  });
+
+  const progressWrap = $('#fl-progress-wrap');
+  const progressFill = $('#fl-progress-fill');
+  const progressLabel = $('#fl-progress-label');
+
+  function densityParams(d){
+    if (d === 'sparse') return { threshold: 42, minGap: 3.0 };
+    if (d === 'detailed') return { threshold: 14, minGap: 0.8 };
+    return { threshold: 25, minGap: 1.6 };
+  }
+
+  async function extractSteps(file){
+    progressWrap.classList.add('active');
+    progressFill.style.width = '0%';
+    progressLabel.textContent = 'Loading video…';
+
+    const video = document.createElement('video');
+    video.muted = true;
+    video.src = URL.createObjectURL(file);
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(new Error('Could not read video'));
+    });
+    const duration = video.duration;
+    if (!isFinite(duration) || duration <= 0) { setStatus('Could not read this video\\'s duration.', true); progressWrap.classList.remove('active'); return; }
+
+    const diffW = 64, diffH = 36;
+    const diffCanvas = document.createElement('canvas');
+    diffCanvas.width = diffW; diffCanvas.height = diffH;
+    const diffCtx = diffCanvas.getContext('2d', { willReadFrequently: true });
+
+    function seek(t){
+      return new Promise(resolve => {
+        const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve(); };
+        video.addEventListener('seeked', onSeeked);
+        video.currentTime = Math.min(t, duration - 0.05);
+      });
+    }
+    function sampleDiffFrame(){
+      diffCtx.drawImage(video, 0, 0, diffW, diffH);
+      return diffCtx.getImageData(0, 0, diffW, diffH).data;
+    }
+    function frameDiff(a, b){
+      let sum = 0;
+      for (let i = 0; i < a.length; i += 4) sum += Math.abs(a[i]-b[i]) + Math.abs(a[i+1]-b[i+1]) + Math.abs(a[i+2]-b[i+2]);
+      return sum / (a.length / 4);
+    }
+    async function captureFullFrame(){
+      const maxW = 1280;
+      const scale = Math.min(1, maxW / video.videoWidth);
+      const w = Math.round(video.videoWidth * scale), h = Math.round(video.videoHeight * scale);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(video, 0, 0, w, h);
+      const dataUrl = c.toDataURL('image/jpeg', 0.85);
+      return { dataUrl, base64: dataUrl.split(',')[1], mediaType: 'image/jpeg' };
+    }
+
+    const captures = [];
+    const MAX_FRAMES = 45;
+
+    if (state.mode === 'interval'){
+      for (let t = 0.3; t < duration && captures.length < MAX_FRAMES; t += state.interval){
+        await seek(t);
+        captures.push(await captureFullFrame());
+        progressFill.style.width = Math.min(100, (t / duration) * 100) + '%';
+        progressLabel.textContent = `Capturing frame at ${t.toFixed(1)}s…`;
+      }
+    } else {
+      const { threshold, minGap } = densityParams(state.density);
+      const sampleInterval = 0.5;
+      let lastData = null;
+      let lastCaptureTime = -Infinity;
+      for (let t = 0; t < duration && captures.length < MAX_FRAMES; t += sampleInterval){
+        await seek(t);
+        const data = sampleDiffFrame();
+        if (lastData){
+          const d = frameDiff(data, lastData);
+          if (d > threshold && (t - lastCaptureTime) > minGap){
+            const settleT = Math.min(t + 0.4, duration - 0.05);
+            await seek(settleT);
+            captures.push(await captureFullFrame());
+            lastCaptureTime = settleT;
+            lastData = sampleDiffFrame();
+            progressFill.style.width = Math.min(100, (t / duration) * 100) + '%';
+            progressLabel.textContent = `Found step ${captures.length} at ${settleT.toFixed(1)}s…`;
+            continue;
+          }
+        }
+        lastData = data;
+        progressFill.style.width = Math.min(100, (t / duration) * 100) + '%';
+        progressLabel.textContent = `Scanning ${t.toFixed(1)}s / ${duration.toFixed(1)}s…`;
+      }
+      // ensure at least the final frame is captured if nothing triggered near the end
+      if (captures.length === 0){
+        await seek(Math.max(0, duration - 0.3));
+        captures.push(await captureFullFrame());
+      }
+    }
+
+    captures.forEach(c => {
+      state.steps.push({ id: state.nextId++, name: 'frame', dataUrl: c.dataUrl, base64: c.base64, mediaType: c.mediaType, doc: '', narration: '', status: 'idle' });
+    });
+
+    progressWrap.classList.remove('active');
+    setStatus(`Extracted ${captures.length} step${captures.length === 1 ? '' : 's'} from the recording. Review the frames on the left, remove any that aren\\'t meaningful, then generate captions.`);
+    renderFrames(); renderPanel();
+  }
+
+  // ---------- Manual frame add ----------
+  const frameInput = $('#fl-frame-input');
+  $('#fl-add-frame').addEventListener('click', () => frameInput.click());
+  frameInput.addEventListener('change', e => handleManualFiles(e.target.files));
+  function handleManualFiles(fileList){
+    Array.from(fileList).filter(f => f.type.startsWith('image/')).forEach(f => resizeImage(f).then(({dataUrl, base64, mediaType}) => {
+      state.steps.push({ id: state.nextId++, name: f.name, dataUrl, base64, mediaType, doc: '', narration: '', status: 'idle' });
+      renderFrames();
+    }));
+  }
+  function resizeImage(file){
+    return new Promise((resolve, reject) => {
+      const img = new Image(); const reader = new FileReader();
+      reader.onload = () => { img.src = reader.result; };
+      reader.onerror = reject;
+      img.onload = () => {
+        const maxW = 1280; const scale = Math.min(1, maxW / img.width);
+        const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        resolve({ dataUrl, base64: dataUrl.split(',')[1], mediaType: 'image/jpeg' });
+      };
+      img.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ---------- Rail rendering ----------
+  function renderFrames(){
+    $('#fl-step-count').textContent = state.steps.length;
+    frameList.innerHTML = '';
+    state.steps.forEach((step, idx) => {
+      const el = document.createElement('div');
+      el.className = 'fl-frame' + (state.activeIndex === idx ? ' fl-active' : '');
+      el.innerHTML = `
+        <img class="fl-frame-thumb" src="${step.dataUrl}" />
+        <div class="fl-frame-meta">
+          <span class="fl-frame-num fl-mono">STEP ${String(idx+1).padStart(2,'0')}</span>
+          <span class="fl-frame-status ${step.status === 'done' ? 'done' : step.status === 'busy' ? 'busy' : ''}"></span>
+        </div>
+        <div class="fl-frame-actions">
+          <button class="fl-icon-btn fl-move-up" title="Move up">${arrowSvg('up')}</button>
+          <button class="fl-icon-btn fl-move-down" title="Move down">${arrowSvg('down')}</button>
+          <button class="fl-icon-btn fl-regen" title="Generate/regenerate">${sparkleSvg()}</button>
+          <button class="fl-icon-btn fl-remove" title="Remove">${trashSvg()}</button>
+        </div>
+      `;
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('.fl-icon-btn')) return;
+        state.activeIndex = idx; state.activeTab = 'steps';
+        renderFrames(); renderPanel();
+      });
+      el.querySelector('.fl-move-up').addEventListener('click', e => { e.stopPropagation(); moveStep(idx, -1); });
+      el.querySelector('.fl-move-down').addEventListener('click', e => { e.stopPropagation(); moveStep(idx, 1); });
+      el.querySelector('.fl-regen').addEventListener('click', e => { e.stopPropagation(); generateStep(idx); });
+      el.querySelector('.fl-remove').addEventListener('click', e => { e.stopPropagation(); state.steps.splice(idx,1); renderFrames(); renderPanel(); });
+      frameList.appendChild(el);
+    });
+  }
+  function moveStep(idx, dir){
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= state.steps.length) return;
+    const [s] = state.steps.splice(idx, 1); state.steps.splice(newIdx, 0, s);
+    renderFrames(); renderPanel();
+  }
+  function arrowSvg(dir){ const d = dir === 'up' ? 'M6 3l4 5H2z' : 'M6 9L2 4h8z'; return `<svg width="12" height="12" viewBox="0 0 12 12"><path d="${d}" fill="currentColor"/></svg>`; }
+  function sparkleSvg(){ return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l1.9 5.8L20 10l-6.1 2.2L12 18l-1.9-5.8L4 10l6.1-2.2z"/></svg>`; }
+  function trashSvg(){ return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>`; }
+
+  // ---------- Claude API ----------
+  async function callClaude(content, system){
+    const body = { model: "claude-sonnet-4-6", max_tokens: 1000, messages: [{ role: "user", content }] };
+    if (system) body.system = system;
+    const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json();
+    return (data.content || []).map(b => b.text || '').join('\n');
+  }
+  function stripFences(text){ return text.replace(/```json|```/g, '').trim(); }
+
+  async function generateStep(idx){
+    const step = state.steps[idx];
+    if (!step) return;
+    step.status = 'busy'; renderFrames();
+    const prevCaption = idx > 0 ? state.steps[idx-1].doc : '';
+    const system = "You write clear, concise software documentation from screenshots taken from a screen recording. You always respond with ONLY a JSON object, no preamble, no markdown fences, in the exact form: {\"doc\": \"...\", \"narration\": \"...\"}. 'doc' is 2-4 sentences of second-person, action-oriented documentation text (e.g. 'Click Format > Themes to open the theme panel.'). 'narration' is a 1-3 sentence spoken-style voiceover line for the video describing the same action in a natural, conversational tone.";
+    const userText = `Walkthrough title: "${state.title || 'Untitled walkthrough'}"\nThis frame is step ${idx+1} of ${state.steps.length}, extracted from a screen recording.\n${prevCaption ? 'Previous step was: ' + prevCaption : 'This is the first step.'}\nLook at the attached frame and describe what action is being shown / what the user should do at this point.`;
+    try {
+      const text = await callClaude([
+        { type: "image", source: { type: "base64", media_type: step.mediaType, data: step.base64 } },
+        { type: "text", text: userText }
+      ], system);
+      const parsed = JSON.parse(stripFences(text));
+      step.doc = parsed.doc || ''; step.narration = parsed.narration || '';
+      step.status = 'done';
+    } catch(err){ console.error(err); step.status = 'idle'; showToast('Could not generate that step — try again'); }
+    renderFrames(); renderPanel();
+  }
+
+  async function generateAll(){
+    if (state.steps.length === 0){ showToast('Extract or add some frames first'); return; }
+    for (let i = 0; i < state.steps.length; i++) await generateStep(i);
+    showToast('All steps generated');
+  }
+  $('#fl-generate-all').addEventListener('click', generateAll);
+
+  async function compileDocument(){
+    if (state.steps.every(s => !s.doc)) { showToast('Generate step captions first'); return; }
+    let intro = '', conclusion = '';
+    try {
+      const stepsSummary = state.steps.map((s,i) => `Step ${i+1}: ${s.doc}`).join('\n');
+      const system = "Respond with ONLY JSON: {\"intro\": \"...\", \"conclusion\": \"...\"}. 'intro' is a 2-3 sentence blog-post-style opening paragraph introducing what the reader will accomplish. 'conclusion' is a 1-2 sentence wrap-up. Plain text, no markdown.";
+      const text = await callClaude([{ type: "text", text: `Title: "${state.title || 'Untitled walkthrough'}"\nSteps:\n${stepsSummary}` }], system);
+      const parsed = JSON.parse(stripFences(text));
+      intro = parsed.intro || ''; conclusion = parsed.conclusion || '';
+    } catch(err){ console.error(err); showToast('Intro/conclusion generation failed, compiled without them'); }
+
+    let md = `# ${state.title || 'Untitled walkthrough'}\n\n`;
+    if (intro) md += `${intro}\n\n`;
+    state.steps.forEach((s, i) => { md += `## Step ${i+1}\n\n![Step ${i+1}](${s.dataUrl})\n\n${s.doc || '_(not generated)_'}\n\n`; });
+    if (conclusion) md += `## Wrap-up\n\n${conclusion}\n`;
+    state.docText = md;
+
+    let narr = `${state.title || 'Untitled walkthrough'} — Narration Script\n\n`;
+    if (intro) narr += intro + '\n\n';
+    state.steps.forEach((s,i) => { narr += `[Step ${i+1}] ${s.narration || s.doc || '(not generated)'}\n\n`; });
+    if (conclusion) narr += conclusion + '\n';
+    state.narrationText = narr;
+
+    state.activeTab = 'doc';
+    renderPanel();
+    showToast('Document compiled');
+  }
+
+  document.querySelectorAll('.fl-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.fl-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.activeTab = tab.dataset.tab;
+      renderPanel();
+    });
+  });
+
+  function renderPanel(){
+    if (state.steps.length === 0){
+      panel.innerHTML = `<div class="fl-empty"><div class="fl-empty-title">No steps yet</div>Record or upload a screen recording above, then extract steps.</div>`;
+      return;
+    }
+    if (state.activeTab === 'steps'){
+      panel.innerHTML = `<div class="fl-toolbar"><button class="fl-btn fl-btn-ghost" id="fl-compile-btn">Compile document →</button></div>` +
+        state.steps.map((s, i) => `
+        <div class="fl-step-card">
+          <img class="fl-step-img" src="${s.dataUrl}" />
+          <div>
+            <div class="fl-step-label">STEP ${String(i+1).padStart(2,'0')} · ${s.status === 'busy' ? 'generating…' : s.status === 'done' ? 'ready' : 'not generated'}</div>
+            <textarea class="fl-step-textarea" data-idx="${i}" placeholder="Documentation text for this step…">${s.doc}</textarea>
+            <div class="fl-step-row-actions"><button class="fl-btn fl-btn-ghost fl-btn-sm fl-gen-one" data-idx="${i}">${sparkleSvg()} Generate</button></div>
+          </div>
+        </div>`).join('');
+      panel.querySelectorAll('.fl-step-textarea').forEach(ta => ta.addEventListener('input', e => { state.steps[e.target.dataset.idx].doc = e.target.value; }));
+      panel.querySelectorAll('.fl-gen-one').forEach(btn => btn.addEventListener('click', e => generateStep(Number(e.currentTarget.dataset.idx))));
+      $('#fl-compile-btn').addEventListener('click', compileDocument);
+    } else if (state.activeTab === 'doc'){
+      panel.innerHTML = `
+        <div class="fl-toolbar">
+          <button class="fl-btn fl-btn-ghost" id="fl-recompile">Recompile</button>
+          <button class="fl-btn" id="fl-copy-doc">Copy markdown</button>
+          <button class="fl-btn fl-btn-accent" id="fl-download-doc">Download .md</button>
+        </div>
+        <textarea class="fl-preview-editor" id="fl-doc-editor" placeholder="Compile your document from the Steps tab first.">${state.docText}</textarea>`;
+      $('#fl-doc-editor').addEventListener('input', e => state.docText = e.target.value);
+      $('#fl-recompile').addEventListener('click', compileDocument);
+      $('#fl-copy-doc').addEventListener('click', () => { navigator.clipboard.writeText(state.docText); showToast('Markdown copied'); });
+      $('#fl-download-doc').addEventListener('click', () => downloadText(state.docText, (state.title || 'walkthrough').replace(/\s+/g,'-').toLowerCase() + '.md'));
+    } else if (state.activeTab === 'narration'){
+      panel.innerHTML = `
+        <div class="fl-toolbar">
+          <button class="fl-btn fl-btn-ghost" id="fl-recompile2">Recompile</button>
+          <button class="fl-btn" id="fl-copy-narr">Copy script</button>
+          <button class="fl-btn fl-btn-accent" id="fl-download-narr">Download .txt</button>
+        </div>
+        <textarea class="fl-preview-editor" id="fl-narr-editor" placeholder="Compile your document from the Steps tab first.">${state.narrationText}</textarea>`;
+      $('#fl-narr-editor').addEventListener('input', e => state.narrationText = e.target.value);
+      $('#fl-recompile2').addEventListener('click', compileDocument);
+      $('#fl-copy-narr').addEventListener('click', () => { navigator.clipboard.writeText(state.narrationText); showToast('Narration copied'); });
+      $('#fl-download-narr').addEventListener('click', () => downloadText(state.narrationText, (state.title || 'walkthrough').replace(/\s+/g,'-').toLowerCase() + '-narration.txt'));
+    }
+  }
+
+  function downloadText(text, filename){
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  renderFrames();
+  renderPanel();
+})();
+</script>
